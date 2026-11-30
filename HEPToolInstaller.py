@@ -234,12 +234,12 @@ _HepTools = {'hepmc':
                 'allow_system_wide': False,
                 'version':       '1.4',
                 # Zlib doesn't offer a sticky link and often updates its version. So we must host 1.2.10 ourselves to be stable
-                'tarball':      ['online','http://zlib.net/zlib-%(version)s.tar.gz'],
+                'tarball':      ['online','https://www.zlib.net/zlib-%(version)s.tar.gz'],
                 # Not ideal since the MG server can be down quite often.
                 #'tarball':      ['online','http://madgraph.phys.ucl.ac.be/Downloads/zlib-1.2.10.tar.gz'],
                 # This legacy versions webpage should be more stable
                 'www' : ['http://www.zlib.net','http://madgraph.phys.ucl.ac.be/Downloads','https://madgraph.mi.infn.it/Downloads'],
-                'tarball':      ['online','%(www)s/zlib-1.3.2.tar.gz'],
+                #'tarball':      ['online','%(www)s/zlib-1.3.2.tar.gz'],
                 'mandatory_dependencies': [],
                 'optional_dependencies' : [],
                 'libraries' : ['libz.%(libextension)s','libz.1.%(libextension)s',
