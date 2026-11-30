@@ -232,7 +232,7 @@ _HepTools = {'hepmc':
                {'install_mode':'Default',
                 # Force to install this dependency if not found locally
                 'allow_system_wide': False,
-                'version':       '1.3.2',
+                'version':       '1.4',
                 # Zlib doesn't offer a sticky link and often updates its version. So we must host 1.2.10 ourselves to be stable
                 'tarball':      ['online','http://zlib.net/zlib-%(version)s.tar.gz'],
                 # Not ideal since the MG server can be down quite often.
