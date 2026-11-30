@@ -57,29 +57,58 @@ run () {
 
   echo " Configure LHAPDF: $CXXFLAGS for PYTHON $PYVAR"
  
-    #ensure that proper cython is used for python3.13
-//    if [[ "${PYVAR}" == "3.13" ]]
-//    then
-        for module in cython
-        do
-            echo "module= $module"
-            if  `python -c "import $module"`; then
-                echo "working"
-            else
-                echo "use pip to install: pip install $module  --target=$LOCAL/python$PYVAR"
-                python -m pip install  $module  --target=$LOCAL/python$PYVAR --upgrade
-            fi
-        done
-    if [[ "${PYVAR}" == "3.14" ]]
-    then
-        echo "Python 3.14 not yet tested -> likely need dedicated cython installation"
-    fi  
-  LIBRARY_PATH=$LD_LIBRARY_PATH ./configure CXXFLAGS="$CXXFLAGS" --prefix=$LOCAL --bindir=$LOCAL/bin --datadir=$LOCAL/share --libdir=$LOCAL/lib --enable-static
+  # ensure that a recent cython is available (needed since python3.13)
+  for module in cython
+  do
+      echo "module= $module"
+      if  `python -c "import $module"`; then
+          echo "working"
+      else
+          echo "use pip to install: pip install $module  --target=$LOCAL/python$PYVAR"
+          python -m pip install  $module  --target=$LOCAL/python$PYVAR --upgrade
+      fi
+  done
+
+  # The python module is optional (MG5aMC only needs it for systematics) but
+  # LHAPDF builds wrappers/ before bin/, so a failing python build (no Python.h,
+  # e.g. python3.X-devel missing on EL9/lxplus, or no usable libpython) would
+  # abort the full installation. Build the C++ library alone in that case.
+  # Note: PYTHON must be emptied for --disable-python to have any effect.
+  PYEXE="${PYTHON:-python}"
+  WITH_PY=1
+  if ! "$PYEXE" -c "import os, sys, sysconfig; sys.exit(not os.path.isfile(os.path.join(sysconfig.get_paths()['include'], 'Python.h')))"; then
+      echo "WARNING: Python.h not found for $PYEXE (python development headers missing)."
+      echo "WARNING: LHAPDF will be installed WITHOUT its python module."
+      WITH_PY=0
+  fi
+
+  configure_lhapdf () {
+      if [[ $WITH_PY == 1 ]]; then
+          LIBRARY_PATH=$LD_LIBRARY_PATH ./configure CXXFLAGS="$CXXFLAGS" --prefix=$LOCAL --bindir=$LOCAL/bin --datadir=$LOCAL/share --libdir=$LOCAL/lib --enable-static
+      else
+          PYTHON= LIBRARY_PATH=$LD_LIBRARY_PATH ./configure CXXFLAGS="$CXXFLAGS" --prefix=$LOCAL --bindir=$LOCAL/bin --datadir=$LOCAL/share --libdir=$LOCAL/lib --enable-static --disable-python
+      fi
+  }
+
+  configure_lhapdf || exit 1
   echo " Compile LHAPDF6"
-  LIBRARY_PATH=$LD_LIBRARY_PATH make
+  if ! LIBRARY_PATH=$LD_LIBRARY_PATH make; then
+      if [[ $WITH_PY == 1 ]]; then
+          echo "WARNING: LHAPDF compilation failed with the python module (see above)."
+          echo "WARNING: Retrying WITHOUT the python module."
+          WITH_PY=0
+          configure_lhapdf || exit 1
+          LIBRARY_PATH=$LD_LIBRARY_PATH make || exit 1
+      else
+          exit 1
+      fi
+  fi
 
   echo " Install LHAPDF6"
-  LIBRARY_PATH=$LD_LIBRARY_PATH make install
+  LIBRARY_PATH=$LD_LIBRARY_PATH make install || exit 1
+  if [[ $WITH_PY == 0 ]]; then
+      echo "WARNING: LHAPDF installed without python module: systematics will not be available."
+  fi
 
   echo "copy index and conf file"
   cd $INSTALLD
