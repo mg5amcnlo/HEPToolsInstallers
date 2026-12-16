@@ -74,12 +74,13 @@ _HepTools = {'hepmc':
                 'install_path':  '%(prefix)s/boost/'},
              'yoda':{'install_mode':'Default',
                 'version':       '2.1.2',
-                'www': 'https://yoda.hepforge.org/',
-                'tarball':      ['online', '%(www)s/downloads/YODA-%(version)s.tar.gz'],
+                # hepforge answers scripts with an anti-bot page: use our mirror
+                'www': 'http://madgraph.phys.ucl.ac.be/Downloads/YODA',
+                'tarball':      ['online', '%(www)s/YODA-%(version)s.tar.gz'],
                 # Specify a different tarball for mac 
                 'MG5_version_constraints' : [
                      ( lambda MG5version: sys.platform == "darwin",
-                        ['online','%(www)s/downloads/YODA-1.9.0.tar.gz'] ),
+                        ['online','%(www)s/YODA-1.9.0.tar.gz'] ),
                          #https://bazaar.launchpad.net/~ma5dev/madanalysis5/v1.9_beta/tarball'] ),
                 ],
                 'mandatory_dependencies': [],
@@ -98,8 +99,9 @@ _HepTools = {'hepmc':
                 'install_path':  '%(prefix)s/fastjet/'},
              'fjcontrib':{'install_mode':'Default',
                 'version':       '1.045',
-                'www': 'http://fastjet.hepforge.org/',
-                'tarball':      ['online', '%(www)s/contrib/downloads/fjcontrib-%(version)s.tar.gz'],
+                # hepforge answers scripts with an anti-bot page: use our mirror
+                'www': 'http://madgraph.phys.ucl.ac.be/Downloads/fjcontrib',
+                'tarball':      ['online', '%(www)s/fjcontrib-%(version)s.tar.gz'],
                 'mandatory_dependencies': ['fastjet'],
                 'optional_dependencies' : [],
                 'libraries' : ['libRecursiveTools.%(libextension)s'],
@@ -107,8 +109,9 @@ _HepTools = {'hepmc':
                 'install_path':  '%(prefix)s/fastjet/'},
              'rivet':{'install_mode':'Default',
                 'version':       '4.1.2',
-                'www': 'https://rivet.hepforge.org/',
-                'tarball':      ['online', '%(www)s/downloads/Rivet-%(version)s.tar.gz'],
+                # hepforge answers scripts with an anti-bot page: use our mirror
+                'www': 'http://madgraph.phys.ucl.ac.be/Downloads/RIVET',
+                'tarball':      ['online', '%(www)s/Rivet-%(version)s.tar.gz'],
                 'mandatory_dependencies': ['hepmc3', 'yoda', 'fastjet','fjcontrib'],
                 'optional_dependencies' : [],
                 'libraries' : ['libRivet.%(libextension)s'],
@@ -203,8 +206,8 @@ _HepTools = {'hepmc':
              'lhapdf6':
                {'install_mode':'Default',
                 'version':       '6.5.5',
-                'www': 'https://lhapdf.hepforge.org/downloads',#?f=LHAPDF-6.1.6.tar.gz',
-                #'tarball': ['online', 'http://madgraph.phys.ucl.ac.be/Downloads/LHAPDF-%(version)s.tar.gz'],
+                # hepforge answers scripts with an anti-bot page: use our mirror
+                'www': 'http://madgraph.phys.ucl.ac.be/Downloads/lhapdf',
                 'tarball': ['online','%(www)s/LHAPDF-%(version)s.tar.gz'],
                 'mandatory_dependencies': [],
                 'optional_dependencies' : [],
@@ -286,8 +289,9 @@ _HepTools = {'hepmc':
                'collier':
                {'install_mode':'Default',
                 'version':       '1.2.9',
-                'www' : 'http://collier.hepforge.org/',
-                'tarball':      ['online','%(www)s/downloads/collier-%(version)s.tar.gz'],
+                # hepforge answers scripts with an anti-bot page: use our mirror
+                'www' : 'http://madgraph.phys.ucl.ac.be/Downloads/collier',
+                'tarball':      ['online','%(www)s/collier-%(version)s.tar.gz'],
                 'mandatory_dependencies': ['cmake'],
                 'optional_dependencies' : [],
                 'libraries' : ['libcollier.%(libextension)s'],
